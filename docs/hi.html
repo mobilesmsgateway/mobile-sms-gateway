@@ -1,0 +1,69 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Android SMS Gateway API | SMS भेजें, स्टेटस और वॉलेट बैलेंस देखें</title><meta name="description" content="Mobile SMS Gateway REST API की हिंदी गाइड। Android SIM से SMS भेजने, मैसेज स्टेटस और वॉलेट बैलेंस के लिए cURL और JSON उदाहरण।"><meta property="og:type" content="website"><meta property="og:title" content="Android SMS Gateway API | SMS भेजें, स्टेटस और वॉलेट बैलेंस देखें"><meta property="og:description" content="Mobile SMS Gateway REST API की हिंदी गाइड। Android SIM से SMS भेजने, मैसेज स्टेटस और वॉलेट बैलेंस के लिए cURL और JSON उदाहरण।"><meta property="og:locale" content="hi_IN"><link rel="icon" href="../assets/app-icon.png"><link rel="stylesheet" href="theme.css"></head><body><header class="hero"><div><img src="../assets/app-icon.png" alt="" width="64" height="64"><h1>Android SMS Gateway API | SMS भेजें, स्टेटस और वॉलेट बैलेंस देखें</h1><p>अधिकृत Android फ़ोन और उसकी SIM से बिज़नेस SMS भेजें। इस गाइड में चारों सार्वजनिक डेवलपर API ऑपरेशन शामिल हैं।</p><a href="index.html" lang="en">English</a></div></header><nav aria-label="संसाधन"><a href="#send-sms">एक SMS भेजें</a><a href="#list-sms">SMS सूची और स्टेटस देखें</a><a href="#wallet-balance">वॉलेट बैलेंस देखें</a><a href="#health">API की उपलब्धता जांचें</a><a href="#errors">सामान्य त्रुटियां</a></nav><main><section><h2>API प्रमाणीकरण</h2><p>ग्राहक डैशबोर्ड के API Integration में credentials बनाएं। सर्वर की environment variables SMS_API_KEY और SMS_API_SECRET में इन्हें रखें। हर integration अनुरोध में दोनों headers और दिए गए scope की जरूरत है। Health endpoint सार्वजनिक है।</p><code>https://mobilesmsgateway.com/api/v1</code></section><section id="send-sms"><h2>एक SMS भेजें</h2><p><span class="method">POST</span> <code>https://mobilesmsgateway.com/api/v1/integration/sms/send</code></p><p>ज़रूरी scope · <code>sms:send</code></p><p>201 का मतलब है कि मैसेज रिकॉर्ड बन गया। उसी SMS को दोबारा भेजने की कोशिश में वही idempotency_key दें। API पुराने रिकॉर्ड को 200 के साथ लौटाती है। मैसेज की स्थिति अलग से जांचें।</p><h3>अनुरोध के फ़ील्ड</h3><ul><li><code>recipient</code> · देश कोड के साथ प्राप्तकर्ता का नंबर। ज़रूरी। अधिकतम लंबाई 30.</li><li><code>message</code> · SMS का टेक्स्ट। लंबाई और encoding से segments तय होते हैं। ज़रूरी। अधिकतम लंबाई 1600.</li><li><code>type</code> · मैसेज की श्रेणी।  transactional, promotional, service. डिफ़ॉल्ट transactional.</li><li><code>device_id</code> · आपके Android डिवाइस की ID। </li><li><code>idempotency_key</code> · एक ही SMS की retry के लिए वही key इस्तेमाल करें।  अधिकतम लंबाई 120.</li></ul><h3>cURL अनुरोध</h3><pre><code>curl -X POST &#39;https://mobilesmsgateway.com/api/v1/integration/sms/send&#39; \
+  -H &quot;Accept: application/json&quot; \
+  -H &quot;X-API-Key: $SMS_API_KEY&quot; \
+  -H &quot;X-API-Secret: $SMS_API_SECRET&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  --data &#39;{&quot;recipient&quot;:&quot;+12025550123&quot;,&quot;message&quot;:&quot;Your order is ready for pickup.&quot;,&quot;type&quot;:&quot;transactional&quot;,&quot;idempotency_key&quot;:&quot;pickup-order-1042&quot;}&#39;</code></pre><h3>JSON अनुरोध बॉडी</h3><pre><code>{
+  &quot;recipient&quot;: &quot;+12025550123&quot;,
+  &quot;message&quot;: &quot;Your order is ready for pickup.&quot;,
+  &quot;type&quot;: &quot;transactional&quot;,
+  &quot;idempotency_key&quot;: &quot;pickup-order-1042&quot;
+}</code></pre><h3>JSON जवाब</h3><p><strong>HTTP 200</strong></p><pre><code>{
+  &quot;sms&quot;: {
+    &quot;id&quot;: 123,
+    &quot;recipient&quot;: &quot;+12025550123&quot;,
+    &quot;message&quot;: &quot;Your order is ready for pickup.&quot;,
+    &quot;status&quot;: &quot;delivered&quot;,
+    &quot;type&quot;: &quot;transactional&quot;,
+    &quot;segments&quot;: 1,
+    &quot;device_id&quot;: 42
+  }
+}</code></pre><p><strong>HTTP 201</strong></p><pre><code>{
+  &quot;sms&quot;: {
+    &quot;id&quot;: 123,
+    &quot;recipient&quot;: &quot;+12025550123&quot;,
+    &quot;message&quot;: &quot;Your order is ready for pickup.&quot;,
+    &quot;status&quot;: &quot;queued&quot;,
+    &quot;type&quot;: &quot;transactional&quot;,
+    &quot;segments&quot;: 1,
+    &quot;device_id&quot;: 42
+  }
+}</code></pre></section><section id="list-sms"><h2>SMS सूची और स्टेटस देखें</h2><p><span class="method">GET</span> <code>https://mobilesmsgateway.com/api/v1/integration/sms</code></p><p>ज़रूरी scope · <code>sms:read</code></p><p>परिणाम messages.data में हैं। एक SMS खोजने के लिए उसकी ID search में दें और नतीजों में पूरी numeric ID मिलाएं।</p><h3>अनुरोध के फ़ील्ड</h3><ul><li><code>search</code> · मैसेज ID, नंबर या टेक्स्ट से खोजें।  अधिकतम लंबाई 120.</li><li><code>status</code> · मैसेज की स्थिति।  अधिकतम लंबाई 24.</li><li><code>page</code> · पेज नंबर।  डिफ़ॉल्ट 1.</li><li><code>per_page</code> · एक पेज के नतीजे।  डिफ़ॉल्ट 20.</li><li><code>device_id</code> · आपके Android डिवाइस की ID। </li><li><code>campaign</code> · कैंपेन ID। </li><li><code>from</code> · आरंभ तिथि YYYY-MM-DD। </li><li><code>to</code> · अंतिम तिथि YYYY-MM-DD। </li><li><code>sender_number</code> · भेजने वाली SIM का नंबर।  अधिकतम लंबाई 30.</li><li><code>report</code> · अतिरिक्त रिपोर्ट फ़ील्ड के लिए 1 दें। </li></ul><h3>cURL अनुरोध</h3><pre><code>curl -X GET &#39;https://mobilesmsgateway.com/api/v1/integration/sms?search=123&amp;per_page=20&amp;page=1&#39; \
+  -H &quot;Accept: application/json&quot; \
+  -H &quot;X-API-Key: $SMS_API_KEY&quot; \
+  -H &quot;X-API-Secret: $SMS_API_SECRET&quot;</code></pre><h3>JSON जवाब</h3><p><strong>HTTP 200</strong></p><pre><code>{
+  &quot;messages&quot;: {
+    &quot;current_page&quot;: 1,
+    &quot;data&quot;: [
+      {
+        &quot;id&quot;: 123,
+        &quot;recipient&quot;: &quot;+12025550123&quot;,
+        &quot;message&quot;: &quot;Your order is ready for pickup.&quot;,
+        &quot;status&quot;: &quot;delivered&quot;,
+        &quot;type&quot;: &quot;transactional&quot;,
+        &quot;segments&quot;: 1,
+        &quot;device_id&quot;: 42
+      }
+    ],
+    &quot;per_page&quot;: 20,
+    &quot;last_page&quot;: 1,
+    &quot;total&quot;: 1,
+    &quot;next_page_url&quot;: null
+  }
+}</code></pre></section><section id="wallet-balance"><h2>वॉलेट बैलेंस देखें</h2><p><span class="method">GET</span> <code>https://mobilesmsgateway.com/api/v1/integration/wallet/balance</code></p><p>ज़रूरी scope · <code>wallet:read</code></p><p>बैलेंस छोटी मुद्रा इकाई में पूर्णांक है। INR में 12550 का मतलब ₹125.50 है।</p><h3>cURL अनुरोध</h3><pre><code>curl -X GET &#39;https://mobilesmsgateway.com/api/v1/integration/wallet/balance&#39; \
+  -H &quot;Accept: application/json&quot; \
+  -H &quot;X-API-Key: $SMS_API_KEY&quot; \
+  -H &quot;X-API-Secret: $SMS_API_SECRET&quot;</code></pre><h3>JSON जवाब</h3><p><strong>HTTP 200</strong></p><pre><code>{
+  &quot;wallet&quot;: {
+    &quot;currency&quot;: &quot;INR&quot;,
+    &quot;available_minor&quot;: 12550,
+    &quot;reserved_minor&quot;: 0,
+    &quot;available_formatted&quot;: &quot;125.50&quot;,
+    &quot;status&quot;: &quot;active&quot;
+  }
+}</code></pre></section><section id="health"><h2>API की उपलब्धता जांचें</h2><p><span class="method">GET</span> <code>https://mobilesmsgateway.com/api/v1/health</code></p><p>ज़रूरी scope · <code>सार्वजनिक</code></p><p>यह अनुरोध केवल API की उपलब्धता जांचता है। मैसेज स्टेटस के लिए SMS सूची या डैशबोर्ड देखें।</p><h3>cURL अनुरोध</h3><pre><code>curl -X GET &#39;https://mobilesmsgateway.com/api/v1/health&#39; \
+  -H &quot;Accept: application/json&quot;</code></pre><h3>JSON जवाब</h3><p><strong>HTTP 200</strong></p><pre><code>{
+  &quot;status&quot;: &quot;ok&quot;,
+  &quot;service&quot;: &quot;Mobile SMS Gateway API&quot;,
+  &quot;version&quot;: &quot;v1&quot;
+}</code></pre></section><section id="errors"><h2>सामान्य त्रुटियां</h2><ul><li><strong>401</strong> · दोनों credentials और उनकी वैधता जांचें।</li><li><strong>403</strong> · API scope, अनुमति, खाता और IP allowlist जांचें।</li><li><strong>422</strong> · जवाब का संदेश और validation फ़ील्ड देखें।</li><li><strong>429</strong> · अनुरोधों की गति कम करें और Retry-After का पालन करें।</li></ul></section><footer><a href="../README.hi.md">README</a> · <a href="openapi.json">OpenAPI 3.1</a> · <a href="https://mobilesmsgateway.com/api-docs">Live API docs</a></footer></main></body></html>

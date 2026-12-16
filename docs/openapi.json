@@ -1,0 +1,665 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "SMS Gateway API Documentation",
+        "version": "v1",
+        "description": "Integrate the Android SMS Gateway REST API. Learn authentication, send an SMS, read message status, and check wallet balance with cURL and JSON examples."
+    },
+    "servers": [
+        {
+            "url": "https://mobilesmsgateway.com/api/v1"
+        }
+    ],
+    "externalDocs": {
+        "url": "https://mobilesmsgateway.com/api-docs"
+    },
+    "paths": {
+        "/integration/sms/send": {
+            "post": {
+                "operationId": "send-sms",
+                "summary": "Send an SMS",
+                "description": "Submit one message for dispatch through an eligible Android device. Save the returned SMS ID to check status. Use a number you control for the first test. 201 means the SMS record was created. Delivery happens separately. When the same account repeats an idempotency key, the API returns the existing message with 200. Use one key per logical send and reuse it only to retry that send.",
+                "security": [
+                    {
+                        "ApiKey": [],
+                        "ApiSecret": []
+                    }
+                ],
+                "x-required-scope": "sms:send",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "recipient",
+                                    "message"
+                                ],
+                                "properties": {
+                                    "recipient": {
+                                        "type": "string",
+                                        "maxLength": 30,
+                                        "description": "Recipient phone number. Use international format with the country code."
+                                    },
+                                    "message": {
+                                        "type": "string",
+                                        "maxLength": 1600,
+                                        "description": "SMS text. Length and encoding affect the number of billable segments."
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "transactional",
+                                            "promotional",
+                                            "service"
+                                        ],
+                                        "default": "transactional",
+                                        "description": "Message category. Defaults to transactional."
+                                    },
+                                    "device_id": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "description": "Your device ID. Omit this to let the gateway choose an eligible device."
+                                    },
+                                    "idempotency_key": {
+                                        "type": "string",
+                                        "maxLength": 120,
+                                        "description": "Unique key for this logical send. Reuse the same value when retrying it."
+                                    }
+                                }
+                            },
+                            "example": {
+                                "recipient": "+12025550123",
+                                "message": "Your order is ready for pickup.",
+                                "type": "transactional",
+                                "idempotency_key": "pickup-order-1042"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Message record created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SmsResponse"
+                                },
+                                "example": {
+                                    "sms": {
+                                        "id": 123,
+                                        "recipient": "+12025550123",
+                                        "message": "Your order is ready for pickup.",
+                                        "status": "queued",
+                                        "type": "transactional",
+                                        "segments": 1,
+                                        "device_id": 42
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Existing message returned on retry",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SmsResponse"
+                                },
+                                "example": {
+                                    "sms": {
+                                        "id": 123,
+                                        "recipient": "+12025550123",
+                                        "message": "Your order is ready for pickup.",
+                                        "status": "delivered",
+                                        "type": "transactional",
+                                        "segments": 1,
+                                        "device_id": 42
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized. Check that both credentials are present, valid, active and unexpired.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "example": {
+                                    "message": "Valid API credentials are required."
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden. Check the credential scope, customer account permissions and allowed source IP.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "example": {
+                                    "message": "API access is forbidden."
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests. Slow down and honor Retry-After when it is present. Use backoff before retrying.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "example": {
+                                    "message": "API rate limit exceeded."
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable request. Check validation details, device eligibility, plan API access, wallet balance and recipient opt-outs. Correct the cause before retrying.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "example": {
+                                    "message": "API sending is not included in your device plan."
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/integration/sms": {
+            "get": {
+                "operationId": "list-sms",
+                "summary": "List SMS messages",
+                "description": "Get your messages in reverse chronological order. Read results from messages.data and use the pagination fields to request more results. To find a single message, put the returned SMS ID in search and match the exact numeric ID in the results. The search also matches phone numbers and message text.",
+                "security": [
+                    {
+                        "ApiKey": [],
+                        "ApiSecret": []
+                    }
+                ],
+                "x-required-scope": "sms:read",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "search",
+                        "description": "Search by message ID, recipient or message text.",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 120,
+                            "description": "Search by message ID, recipient or message text."
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "description": "Filter by state, such as queued, delivered or failed. pending groups several states, including sent.",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 24,
+                            "description": "Filter by state, such as queued, delivered or failed. pending groups several states, including sent."
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "description": "Page number.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1,
+                            "description": "Page number."
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "per_page",
+                        "description": "Results per page, from 1 to 100.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20,
+                            "description": "Results per page, from 1 to 100."
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "device_id",
+                        "description": "Filter by the Android device ID.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Filter by the Android device ID."
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "campaign",
+                        "description": "Filter by campaign ID.",
+                        "schema": {
+                            "type": "integer",
+                            "description": "Filter by campaign ID."
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "from",
+                        "description": "Inclusive start date in YYYY-MM-DD format.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "description": "Inclusive start date in YYYY-MM-DD format."
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "to",
+                        "description": "Inclusive end date in YYYY-MM-DD format.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "description": "Inclusive end date in YYYY-MM-DD format."
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "sender_number",
+                        "description": "Filter by the SIM phone number.",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 30,
+                            "description": "Filter by the SIM phone number."
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "report",
+                        "description": "Use 1 in the query string to include report fields such as sender_number.",
+                        "schema": {
+                            "type": "boolean",
+                            "description": "Use 1 in the query string to include report fields such as sender_number."
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated message history",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MessageList"
+                                },
+                                "example": {
+                                    "messages": {
+                                        "current_page": 1,
+                                        "data": [
+                                            {
+                                                "id": 123,
+                                                "recipient": "+12025550123",
+                                                "message": "Your order is ready for pickup.",
+                                                "status": "delivered",
+                                                "type": "transactional",
+                                                "segments": 1,
+                                                "device_id": 42
+                                            }
+                                        ],
+                                        "per_page": 20,
+                                        "last_page": 1,
+                                        "total": 1,
+                                        "next_page_url": null
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized. Check that both credentials are present, valid, active and unexpired.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "example": {
+                                    "message": "Valid API credentials are required."
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden. Check the credential scope, customer account permissions and allowed source IP.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "example": {
+                                    "message": "API access is forbidden."
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests. Slow down and honor Retry-After when it is present. Use backoff before retrying.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "example": {
+                                    "message": "API rate limit exceeded."
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable request. Check validation details, device eligibility, plan API access, wallet balance and recipient opt-outs. Correct the cause before retrying.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "example": {
+                                    "message": "The per page field must not be greater than 100.",
+                                    "errors": {
+                                        "per_page": [
+                                            "The per page field must not be greater than 100."
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/integration/wallet/balance": {
+            "get": {
+                "operationId": "wallet-balance",
+                "summary": "Get wallet balance",
+                "description": "Read the available and reserved balances for the account tied to the credential. Use integer minor units for calculations. For INR, 12550 minor units are \u20b9125.50. available_formatted is a display string without a currency symbol.",
+                "security": [
+                    {
+                        "ApiKey": [],
+                        "ApiSecret": []
+                    }
+                ],
+                "x-required-scope": "wallet:read",
+                "responses": {
+                    "200": {
+                        "description": "Current wallet balance",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/WalletBalance"
+                                },
+                                "example": {
+                                    "wallet": {
+                                        "currency": "INR",
+                                        "available_minor": 12550,
+                                        "reserved_minor": 0,
+                                        "available_formatted": "125.50",
+                                        "status": "active"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized. Check that both credentials are present, valid, active and unexpired.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "example": {
+                                    "message": "Valid API credentials are required."
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden. Check the credential scope, customer account permissions and allowed source IP.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "example": {
+                                    "message": "API access is forbidden."
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests. Slow down and honor Retry-After when it is present. Use backoff before retrying.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                },
+                                "example": {
+                                    "message": "API rate limit exceeded."
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/health": {
+            "get": {
+                "operationId": "health",
+                "summary": "Check API health",
+                "description": "Check whether the gateway API responds and which API version it reports. This request requires no credential. A healthy API response checks HTTP availability. Device connectivity and message delivery are checked separately.",
+                "responses": {
+                    "200": {
+                        "description": "API is responding",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Health"
+                                },
+                                "example": {
+                                    "status": "ok",
+                                    "service": "Mobile SMS Gateway API",
+                                    "version": "v1"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "ApiKey": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-API-Key"
+            },
+            "ApiSecret": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-API-Secret"
+            }
+        },
+        "schemas": {
+            "Sms": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "recipient",
+                    "message",
+                    "status"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "recipient": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "segments": {
+                        "type": "integer"
+                    },
+                    "device_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "SmsResponse": {
+                "type": "object",
+                "required": [
+                    "sms"
+                ],
+                "properties": {
+                    "sms": {
+                        "$ref": "#/components/schemas/Sms"
+                    }
+                }
+            },
+            "MessageList": {
+                "type": "object",
+                "required": [
+                    "messages"
+                ],
+                "properties": {
+                    "messages": {
+                        "type": "object",
+                        "required": [
+                            "data",
+                            "current_page",
+                            "last_page",
+                            "per_page",
+                            "total",
+                            "next_page_url"
+                        ],
+                        "properties": {
+                            "data": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/Sms"
+                                }
+                            },
+                            "current_page": {
+                                "type": "integer"
+                            },
+                            "last_page": {
+                                "type": "integer"
+                            },
+                            "per_page": {
+                                "type": "integer"
+                            },
+                            "total": {
+                                "type": "integer"
+                            },
+                            "next_page_url": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                }
+            },
+            "WalletBalance": {
+                "type": "object",
+                "required": [
+                    "wallet"
+                ],
+                "properties": {
+                    "wallet": {
+                        "type": "object",
+                        "required": [
+                            "currency",
+                            "available_minor",
+                            "reserved_minor",
+                            "available_formatted",
+                            "status"
+                        ],
+                        "properties": {
+                            "currency": {
+                                "type": "string"
+                            },
+                            "available_minor": {
+                                "type": "integer"
+                            },
+                            "reserved_minor": {
+                                "type": "integer"
+                            },
+                            "available_formatted": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "Health": {
+                "type": "object",
+                "required": [
+                    "status",
+                    "service",
+                    "version"
+                ],
+                "properties": {
+                    "status": {
+                        "type": "string"
+                    },
+                    "service": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "string"
+                    }
+                }
+            },
+            "Error": {
+                "type": "object",
+                "required": [
+                    "message"
+                ],
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    },
+                    "errors": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

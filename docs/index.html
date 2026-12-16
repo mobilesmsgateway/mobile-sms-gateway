@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Android SMS Gateway API | Send SMS, Check Status and Wallet Balance</title><meta name="description" content="Integrate the Mobile SMS Gateway REST API with cURL and JSON examples for sending Android SIM SMS, checking message status, and reading wallet balance."><meta property="og:type" content="website"><meta property="og:title" content="Android SMS Gateway API | Send SMS, Check Status and Wallet Balance"><meta property="og:description" content="Integrate the Mobile SMS Gateway REST API with cURL and JSON examples for sending Android SIM SMS, checking message status, and reading wallet balance."><meta property="og:locale" content="en_IN"><link rel="icon" href="../assets/app-icon.png"><link rel="stylesheet" href="theme.css"></head><body><header class="hero"><div><img src="../assets/app-icon.png" alt="" width="64" height="64"><h1>Android SMS Gateway API | Send SMS, Check Status and Wallet Balance</h1><p>Send business SMS through an authorized Android device and its SIM. This guide covers all four public developer API operations.</p><a href="hi.html" lang="hi">हिंदी</a></div></header><nav aria-label="Resources"><a href="#send-sms">Send an SMS</a><a href="#list-sms">Find SMS status and list messages</a><a href="#wallet-balance">Get wallet balance</a><a href="#health">Check API health</a><a href="#errors">Common errors</a></nav><main><section><h2>Authentication</h2><p>Create credentials in the customer dashboard under API Integration. Store the key and secret in server-side environment variables named SMS_API_KEY and SMS_API_SECRET. Each integration request requires both headers and the scope shown below. The health endpoint is public.</p><code>https://mobilesmsgateway.com/api/v1</code></section><section id="send-sms"><h2>Send an SMS</h2><p><span class="method">POST</span> <code>https://mobilesmsgateway.com/api/v1/integration/sms/send</code></p><p>Required scope · <code>sms:send</code></p><p>201 creates a message record. Reuse the same idempotency_key when retrying the same send. The API returns the existing message with 200. Check its status separately.</p><h3>Request fields</h3><ul><li><code>recipient</code> · Recipient phone number. Use international format with the country code. Required. Max length 30.</li><li><code>message</code> · SMS text. Length and encoding affect the number of billable segments. Required. Max length 1600.</li><li><code>type</code> · Message category. Defaults to transactional.  transactional, promotional, service. Default transactional.</li><li><code>device_id</code> · Your device ID. Omit this to let the gateway choose an eligible device. </li><li><code>idempotency_key</code> · Unique key for this logical send. Reuse the same value when retrying it.  Max length 120.</li></ul><h3>cURL request</h3><pre><code>curl -X POST &#39;https://mobilesmsgateway.com/api/v1/integration/sms/send&#39; \
+  -H &quot;Accept: application/json&quot; \
+  -H &quot;X-API-Key: $SMS_API_KEY&quot; \
+  -H &quot;X-API-Secret: $SMS_API_SECRET&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  --data &#39;{&quot;recipient&quot;:&quot;+12025550123&quot;,&quot;message&quot;:&quot;Your order is ready for pickup.&quot;,&quot;type&quot;:&quot;transactional&quot;,&quot;idempotency_key&quot;:&quot;pickup-order-1042&quot;}&#39;</code></pre><h3>JSON request body</h3><pre><code>{
+  &quot;recipient&quot;: &quot;+12025550123&quot;,
+  &quot;message&quot;: &quot;Your order is ready for pickup.&quot;,
+  &quot;type&quot;: &quot;transactional&quot;,
+  &quot;idempotency_key&quot;: &quot;pickup-order-1042&quot;
+}</code></pre><h3>JSON responses</h3><p><strong>HTTP 200</strong></p><pre><code>{
+  &quot;sms&quot;: {
+    &quot;id&quot;: 123,
+    &quot;recipient&quot;: &quot;+12025550123&quot;,
+    &quot;message&quot;: &quot;Your order is ready for pickup.&quot;,
+    &quot;status&quot;: &quot;delivered&quot;,
+    &quot;type&quot;: &quot;transactional&quot;,
+    &quot;segments&quot;: 1,
+    &quot;device_id&quot;: 42
+  }
+}</code></pre><p><strong>HTTP 201</strong></p><pre><code>{
+  &quot;sms&quot;: {
+    &quot;id&quot;: 123,
+    &quot;recipient&quot;: &quot;+12025550123&quot;,
+    &quot;message&quot;: &quot;Your order is ready for pickup.&quot;,
+    &quot;status&quot;: &quot;queued&quot;,
+    &quot;type&quot;: &quot;transactional&quot;,
+    &quot;segments&quot;: 1,
+    &quot;device_id&quot;: 42
+  }
+}</code></pre></section><section id="list-sms"><h2>Find SMS status and list messages</h2><p><span class="method">GET</span> <code>https://mobilesmsgateway.com/api/v1/integration/sms</code></p><p>Required scope · <code>sms:read</code></p><p>Read messages.data. To look up a single SMS, search for its ID and match the exact numeric ID in the results.</p><h3>Request fields</h3><ul><li><code>search</code> · Search by message ID, recipient or message text.  Max length 120.</li><li><code>status</code> · Filter by state, such as queued, delivered or failed. pending groups several states, including sent.  Max length 24.</li><li><code>page</code> · Page number.  Default 1.</li><li><code>per_page</code> · Results per page, from 1 to 100.  Default 20.</li><li><code>device_id</code> · Filter by the Android device ID. </li><li><code>campaign</code> · Filter by campaign ID. </li><li><code>from</code> · Inclusive start date in YYYY-MM-DD format. </li><li><code>to</code> · Inclusive end date in YYYY-MM-DD format. </li><li><code>sender_number</code> · Filter by the SIM phone number.  Max length 30.</li><li><code>report</code> · Use 1 in the query string to include report fields such as sender_number. </li></ul><h3>cURL request</h3><pre><code>curl -X GET &#39;https://mobilesmsgateway.com/api/v1/integration/sms?search=123&amp;per_page=20&amp;page=1&#39; \
+  -H &quot;Accept: application/json&quot; \
+  -H &quot;X-API-Key: $SMS_API_KEY&quot; \
+  -H &quot;X-API-Secret: $SMS_API_SECRET&quot;</code></pre><h3>JSON responses</h3><p><strong>HTTP 200</strong></p><pre><code>{
+  &quot;messages&quot;: {
+    &quot;current_page&quot;: 1,
+    &quot;data&quot;: [
+      {
+        &quot;id&quot;: 123,
+        &quot;recipient&quot;: &quot;+12025550123&quot;,
+        &quot;message&quot;: &quot;Your order is ready for pickup.&quot;,
+        &quot;status&quot;: &quot;delivered&quot;,
+        &quot;type&quot;: &quot;transactional&quot;,
+        &quot;segments&quot;: 1,
+        &quot;device_id&quot;: 42
+      }
+    ],
+    &quot;per_page&quot;: 20,
+    &quot;last_page&quot;: 1,
+    &quot;total&quot;: 1,
+    &quot;next_page_url&quot;: null
+  }
+}</code></pre></section><section id="wallet-balance"><h2>Get wallet balance</h2><p><span class="method">GET</span> <code>https://mobilesmsgateway.com/api/v1/integration/wallet/balance</code></p><p>Required scope · <code>wallet:read</code></p><p>The balance uses integer minor units. For INR, 12550 means ₹125.50.</p><h3>cURL request</h3><pre><code>curl -X GET &#39;https://mobilesmsgateway.com/api/v1/integration/wallet/balance&#39; \
+  -H &quot;Accept: application/json&quot; \
+  -H &quot;X-API-Key: $SMS_API_KEY&quot; \
+  -H &quot;X-API-Secret: $SMS_API_SECRET&quot;</code></pre><h3>JSON responses</h3><p><strong>HTTP 200</strong></p><pre><code>{
+  &quot;wallet&quot;: {
+    &quot;currency&quot;: &quot;INR&quot;,
+    &quot;available_minor&quot;: 12550,
+    &quot;reserved_minor&quot;: 0,
+    &quot;available_formatted&quot;: &quot;125.50&quot;,
+    &quot;status&quot;: &quot;active&quot;
+  }
+}</code></pre></section><section id="health"><h2>Check API health</h2><p><span class="method">GET</span> <code>https://mobilesmsgateway.com/api/v1/health</code></p><p>Required scope · <code>Public</code></p><p>The health response checks API availability. Use the SMS listing or dashboard to check message status.</p><h3>cURL request</h3><pre><code>curl -X GET &#39;https://mobilesmsgateway.com/api/v1/health&#39; \
+  -H &quot;Accept: application/json&quot;</code></pre><h3>JSON responses</h3><p><strong>HTTP 200</strong></p><pre><code>{
+  &quot;status&quot;: &quot;ok&quot;,
+  &quot;service&quot;: &quot;Mobile SMS Gateway API&quot;,
+  &quot;version&quot;: &quot;v1&quot;
+}</code></pre></section><section id="errors"><h2>Common errors</h2><ul><li><strong>401</strong> · Check both credentials and their expiration.</li><li><strong>403</strong> · Check the API scope, permission, account status and IP allowlist.</li><li><strong>422</strong> · Review the response message and validation fields.</li><li><strong>429</strong> · Slow down and respect Retry-After when present.</li></ul></section><footer><a href="../README.md">README</a> · <a href="openapi.json">OpenAPI 3.1</a> · <a href="https://mobilesmsgateway.com/api-docs">Live API docs</a></footer></main></body></html>
