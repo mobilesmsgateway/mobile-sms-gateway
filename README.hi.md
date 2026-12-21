@@ -10,6 +10,17 @@
 
 </div>
 
+## वेबसाइट और Android गाइड
+
+- [Account Registration और Password Reset](https://mobilesmsgateway.com/docs/account-registration)
+- [Android APK Installation](https://mobilesmsgateway.com/docs/android-app-installation)
+- [SMS और Phone Permissions](https://mobilesmsgateway.com/docs/android-sms-permissions)
+- [Device Pairing](https://mobilesmsgateway.com/docs/connect-device)
+- [SMS भेजें और Reports देखें](https://mobilesmsgateway.com/docs/send-first-sms)
+- [API Integration](https://mobilesmsgateway.com/docs/api)
+- [Wallet और Device Plans](https://mobilesmsgateway.com/docs/device-plan-billing)
+- [Android version history](CHANGELOG.md)
+
 ## Mobile SMS Gateway कैसे काम करता है?
 
 अपने अधिकृत Android फ़ोन को खाते से जोड़ें। डैशबोर्ड से ऑर्डर अपडेट, अपॉइंटमेंट रिमाइंडर या सहमति वाले SMS कैंपेन बनाएं। फ़ोन अपनी SIM से कतार में मौजूद SMS भेजता है। REST API से इसे CRM, वेबसाइट या बिलिंग सिस्टम से जोड़ सकते हैं।

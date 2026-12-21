@@ -50,6 +50,25 @@ The direct APK is available in this repository. Use the Google Play link once th
   <img src="assets/android-settings.png" width="240" alt="Android gateway settings for SIM routing and outgoing SMS delay">
 </p>
 
+## Setup guides and developer tutorials
+
+Follow the illustrated guides for the web dashboard and Android app.
+
+| Guide | What you will learn |
+| --- | --- |
+| [Account registration and recovery](https://mobilesmsgateway.com/docs/account-registration) | Verify your email, sign in and reset your password. |
+| [Android APK installation](https://mobilesmsgateway.com/docs/android-app-installation) | Install the official package and open the app. |
+| [Android SMS permissions](https://mobilesmsgateway.com/docs/android-sms-permissions) | Check SMS and Phone access and diagnose restricted settings. |
+| [Connect an Android device](https://mobilesmsgateway.com/docs/connect-device) | Pair a device and check its connection. |
+| [Send SMS and check reports](docs/QUICKSTART.md) | Send a single message from the web panel and inspect its result. |
+| [API integration](https://mobilesmsgateway.com/docs/api) | Create credentials and use cURL, PHP, Laravel, Node.js, Python, Java or C#. |
+| [Device plans and wallet billing](https://mobilesmsgateway.com/docs/device-plan-billing) | Check trial limits, select a plan and understand expiry. |
+| [Add wallet balance](https://mobilesmsgateway.com/docs/add-wallet-balance) | Top up the wallet through an enabled payment provider. |
+
+## Version history
+
+See the [changelog](CHANGELOG.md) and [release downloads](downloads/) for the signed Android package and its SHA-256 checksum.
+
 ## REST API request and response examples
 
 API base URL is `https://mobilesmsgateway.com/api/v1`. Create credentials under **API Integration** in the customer dashboard. Authenticated integration calls use `X-API-Key` and `X-API-Secret`.
