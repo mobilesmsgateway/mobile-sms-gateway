@@ -6,7 +6,9 @@
 
 Send business SMS through your Android phone and SIM using a web dashboard or REST API.
 
-[Official website](https://mobilesmsgateway.com/) · [Download APK](downloads/mobile-sms-gateway-1.0.3.apk?raw=true) · [API documentation](https://mobilesmsgateway.com/api-docs) · [हिंदी में पढ़ें](README.hi.md)
+[Official website](https://mobilesmsgateway.com/) · [Download APK](https://github.com/mobilesmsgateway/mobile-sms-gateway/releases/download/v1.0.3/mobile-sms-gateway-1.0.3.apk) · [API documentation](https://mobilesmsgateway.com/api-docs) · [हिंदी में पढ़ें](README.hi.md)
+
+[![Direct APK download v1.0.3](https://img.shields.io/badge/Download%20APK-v1.0.3-E60012?style=for-the-badge&logo=android&logoColor=white)](https://github.com/mobilesmsgateway/mobile-sms-gateway/releases/download/v1.0.3/mobile-sms-gateway-1.0.3.apk)
 
 </div>
 
@@ -27,7 +29,7 @@ Connect an authorized Android phone to Mobile SMS Gateway. Queue transactional m
 
 | Download | Link |
 | --- | --- |
-| Signed Android APK, v1.0.3 | [Download APK directly from this repository](downloads/mobile-sms-gateway-1.0.3.apk?raw=true) |
+| Signed Android APK, v1.0.3 | [Direct APK download](https://github.com/mobilesmsgateway/mobile-sms-gateway/releases/download/v1.0.3/mobile-sms-gateway-1.0.3.apk) |
 | Google Play | [Mobile SMS Gateway listing](https://play.google.com/store/apps/details?id=com.mobilesmsgateway.app) |
 | Android product page | [mobilesmsgateway.com/android](https://mobilesmsgateway.com/android) |
 
@@ -67,7 +69,7 @@ Follow the illustrated guides for the web dashboard and Android app.
 
 ## Version history
 
-See the [changelog](CHANGELOG.md) and [release downloads](downloads/) for the signed Android package and its SHA-256 checksum.
+See the [changelog](CHANGELOG.md) and [GitHub Releases](https://github.com/mobilesmsgateway/mobile-sms-gateway/releases/tag/v1.0.3) for the signed Android package and its SHA-256 checksum.
 
 ## REST API request and response examples
 

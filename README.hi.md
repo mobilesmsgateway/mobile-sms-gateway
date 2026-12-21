@@ -6,7 +6,9 @@
 
 अपने Android फ़ोन और SIM से वेब डैशबोर्ड या REST API के ज़रिए बिज़नेस SMS भेजें।
 
-[आधिकारिक वेबसाइट](https://mobilesmsgateway.com/) · [APK डाउनलोड](downloads/mobile-sms-gateway-1.0.3.apk?raw=true) · [API गाइड](docs/API.hi.md) · [English](README.md)
+[आधिकारिक वेबसाइट](https://mobilesmsgateway.com/) · [APK डाउनलोड](https://github.com/mobilesmsgateway/mobile-sms-gateway/releases/download/v1.0.3/mobile-sms-gateway-1.0.3.apk) · [API गाइड](docs/API.hi.md) · [English](README.md)
+
+[![Direct Android APK download v1.0.3](https://img.shields.io/badge/Download%20APK-v1.0.3-E60012?style=for-the-badge&logo=android&logoColor=white)](https://github.com/mobilesmsgateway/mobile-sms-gateway/releases/download/v1.0.3/mobile-sms-gateway-1.0.3.apk)
 
 </div>
 
@@ -35,7 +37,7 @@
 
 ## Android ऐप डाउनलोड करें
 
-- [Signed APK v1.0.3 सीधे डाउनलोड करें](downloads/mobile-sms-gateway-1.0.3.apk?raw=true)
+- [Signed APK v1.0.3 सीधे डाउनलोड करें](https://github.com/mobilesmsgateway/mobile-sms-gateway/releases/download/v1.0.3/mobile-sms-gateway-1.0.3.apk)
 - [Google Play पर Mobile SMS Gateway](https://play.google.com/store/apps/details?id=com.mobilesmsgateway.app)
 - [आधिकारिक Android पेज](https://mobilesmsgateway.com/android)
 
