@@ -63,6 +63,8 @@
 API का बेस URL `https://mobilesmsgateway.com/api/v1` है। ग्राहक डैशबोर्ड में **API Integration** से credentials बनाएं। सुरक्षित API कॉल में `X-API-Key` और `X-API-Secret` भेजें। इन्हें अपने सर्वर पर सुरक्षित रखें।
 
 - [हिंदी API गाइड और cURL व JSON उदाहरण](docs/API.hi.md)
+- [PHP, Laravel, Node.js, Python, Java और C# के API उदाहरण](docs/API-examples.md)
+- [AI-readable documentation directory](llms.txt)
 - [हिंदी HTML API गाइड](docs/hi.html)
 - [OpenAPI 3.1 फ़ाइल](docs/openapi.json)
 - [वेबसाइट पर API दस्तावेज़](https://mobilesmsgateway.com/api-docs)

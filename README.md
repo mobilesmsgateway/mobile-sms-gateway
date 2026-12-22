@@ -76,8 +76,11 @@ See the [changelog](CHANGELOG.md) and [GitHub Releases](https://github.com/mobil
 API base URL is `https://mobilesmsgateway.com/api/v1`. Create credentials under **API Integration** in the customer dashboard. Authenticated integration calls use `X-API-Key` and `X-API-Secret`.
 
 - [API reference with cURL requests and JSON responses](docs/API.md)
+- [API integration examples in PHP, Laravel, Node.js, Python, Java and C#](docs/API-examples.md)
+- [Hindi SMS API documentation](docs/API.hi.md)
 - [Themed HTML API guide](docs/index.html)
 - [OpenAPI 3.1 specification](docs/openapi.json)
+- [Machine-readable documentation directory](llms.txt)
 - [Live API documentation](https://mobilesmsgateway.com/api-docs)
 
 Use the API with PHP, Laravel, Node.js, Python or any server-side HTTP client. Keep secrets in server-side environment variables. The health endpoint can be called without credentials.

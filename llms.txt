@@ -1,0 +1,21 @@
+# Mobile SMS Gateway
+
+> Official Android SMS gateway application and developer documentation. Send outgoing business SMS via authorized phones and SIMs with a web dashboard or REST API. API version v1.
+
+The official service is https://mobilesmsgateway.com. The public API base is https://mobilesmsgateway.com/api/v1. Send requests accept one recipient per request. Save the SMS ID for status tracking. The Android v1.0.3 package handles outgoing SMS.
+
+## API reference
+
+- [SMS REST API reference](https://github.com/mobilesmsgateway/mobile-sms-gateway/blob/main/docs/API.md): endpoints, credential scopes, cURL, JSON responses, errors and FAQ.
+- [API examples](https://github.com/mobilesmsgateway/mobile-sms-gateway/blob/main/docs/API-examples.md): PHP, Laravel, Node.js, Python, Java and C#.
+- [Hindi API reference](https://github.com/mobilesmsgateway/mobile-sms-gateway/blob/main/docs/API.hi.md): Hindi developer reference.
+- [OpenAPI JSON](https://mobilesmsgateway.com/api-docs/openapi.json): machine-readable current public API contract.
+- [Official API documentation](https://mobilesmsgateway.com/api-docs): maintained endpoint reference.
+
+## Setup and support
+
+- [Quickstart](https://mobilesmsgateway.com/docs/getting-started): account and Android device setup.
+- [Android permissions](https://mobilesmsgateway.com/docs/android-sms-permissions): permission instructions.
+- [Device plan billing](https://mobilesmsgateway.com/docs/device-plan-billing): trial, subscription and wallet billing.
+- [Signed Android APK](https://github.com/mobilesmsgateway/mobile-sms-gateway/releases/tag/v1.0.3): official release and checksum.
+- [Contact support](https://mobilesmsgateway.com/contact): support and account issues.

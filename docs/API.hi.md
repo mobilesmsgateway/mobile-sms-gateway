@@ -6,6 +6,19 @@
 
 `https://mobilesmsgateway.com/api/v1`
 
+## API endpoints और integration examples
+
+| Method | Endpoint | Scope |
+| --- | --- | --- |
+| POST | `/integration/sms/send` | `sms:send` |
+| GET | `/integration/sms` | `sms:read` |
+| GET | `/integration/wallet/balance` | `wallet:read` |
+| GET | `/health` | Public |
+
+[PHP, Laravel, Node.js, Python, Java और C# के उदाहरण](API-examples.md) देखें। पहले Android फ़ोन को खाते से जोड़ें और gateway चालू करें। API key और secret ग्राहक पैनल से बनाएं। टेस्ट के लिए केवल अपना अधिकृत नंबर इस्तेमाल करें।
+
+एक API अनुरोध में एक SMS भेजा जाता है। Bulk campaign और scheduling के लिए वेब पैनल इस्तेमाल करें। API से मिले SMS ID को रिपोर्ट में खोजें। HTTP 201 का मतलब SMS record बन गया है। अंतिम delivery status अलग से देखें।
+
 ## API प्रमाणीकरण
 
 ग्राहक डैशबोर्ड के API Integration में credentials बनाएं। सर्वर की environment variables SMS_API_KEY और SMS_API_SECRET में इन्हें रखें। हर integration अनुरोध में दोनों headers और दिए गए scope की जरूरत है। Health endpoint सार्वजनिक है।
